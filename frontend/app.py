@@ -2196,14 +2196,14 @@ def create_app():
         with gr.Tabs() as fun_tabs:
             with gr.TabItem("Text", id=0):
                 with gr.Row() as vllm_prompt_input:
-                    input_prompt = gr.Textbox(placeholder='A famous quote', value='A famous quote', label="Prompt", show_label=False, visible=True)
+                    input_prompt = gr.Textbox(placeholder='A famous quote', value='A famous quote', label="Prompt", show_label=True, visible=True)
                 with gr.Row() as vllm_prompt:
                     prompt_btn = gr.Button("PROMPT")
                 with gr.Row() as vllm_prompt_output:
                     output_prompt = gr.Textbox(label="Prompt Output", lines=4, show_label=False)
                 with gr.Row(visible=True) as row_vllm_prompt:
                     with gr.Column(scale=1):
-                        with gr.Accordion(("Settings"), open=True, visible=True) as acc_prompt:
+                        with gr.Accordion(("Settings"), open=False, visible=True) as acc_prompt:
 
                             llm_prompt_components = PromptComponents(
                                 vllmcontainer=gr.Radio(["container_vllm_xoo", "container_vllm_oai", "Create New"], value="container_vllm_xoo", show_label=False, info="Select a vllms_prompt or create a new one. Where?", visible=False),
@@ -2238,10 +2238,10 @@ def create_app():
                             audio_transcribe_btn = gr.Button("Audio Transcribe")
                         
             with gr.TabItem("Image", id=2):
-                with gr.Row(visible=True) as row_image_prompt:
-                    image_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Image prompt", show_label=False, visible=True, lines=2)
-                with gr.Row(visible=True) as row_image_out:
+                with gr.Row(visible=False) as row_image_out:
                     image_output = gr.Image(value=f'{IMAGE_DEFAULT}', label="Image", show_label=False)
+                with gr.Row(visible=True) as row_image_prompt:
+                    image_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Prompt", show_label=True, visible=True, lines=2)
                 with gr.Row() as row_image_generate:
                     image_generate_btn = gr.Button("Image generate")
                 
@@ -2258,7 +2258,7 @@ def create_app():
                             image_path = gr.Textbox(visible=True)
                                             
             with gr.TabItem("Video", id=3):
-                with gr.Row(visible=True) as row_video_output:
+                with gr.Row(visible=False) as row_video_out:
                     video_output = gr.Video(value=f'{VIDEO_DEFAULT}', label="Video", show_label=False)
                 with gr.Row(visible=True) as row_video:
                     with gr.Column(scale=2):
@@ -2347,12 +2347,20 @@ def create_app():
             image_generate,
             [image_model,image_prompt,image_device,image_compute_type],
             image_output
+        ).then(
+            lambda: gr.update(visible=True), 
+            None, 
+            row_image_out
         )
        
         video_generate_btn.click(
             video_generate,
             [video_input_toggle,video_input_new,video_input_upload,video_image,video_model,video_device,video_compute_type,video_variant,video_decode_chunk_size,video_motion_bucket_id,video_noise_aug_strength,video_fps],
             [video_path,video_output]
+        ).then(
+            lambda: gr.update(visible=True), 
+            None, 
+            row_video_out
         )
 
         # aaaa
